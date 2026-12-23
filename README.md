@@ -2,6 +2,11 @@
 
 把原版 ±30,000,000 格的限制放寬到約 ±33,550,000 格，並可選擇恢復遠地之境（預設關閉）。
 
+| 版本 | 範圍 | 下載 | 原始碼 |
+|---|---|---|---|
+| **穩定版 1.0.0**（這一頁） | ±33,550,000 格 | [v1.0.0](../../releases/tag/v1.0.0) | [`stable`](../../tree/stable) |
+| 實驗版 1.2.1 | ±2,147,000,000 格 | [v1.2.1-experimental](../../releases/tag/v1.2.1-experimental) | [`experimental`](../../tree/experimental) |
+
 原作是 PercyDan 的 Fabric 模組 [BorderRemover](https://github.com/PercyDan54/BorderRemover)（MIT 授權）。
 這是非官方移植，遇到問題請不要回報給原作者。
 
