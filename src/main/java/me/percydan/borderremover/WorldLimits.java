@@ -9,12 +9,12 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 放寬後的邊界數值，彼此的間距與原版相同：邊界 &lt; 玩家上限 &lt; 世界上限。
  *
- * <p>BlockPos 打包成 long 時 X/Z 各 26 位元，硬上限是 ±33,554,432。這裡留約 4,400 格的餘裕，
- * 讓站在最外圍時，視距與世界生成所需的外圍區塊仍落在硬上限內。
+ * <p>座標本身靠 {@link PagedCoords} 可以到 int 的極限 ±2,147,483,647。停在 ±2,147,000,000，
+ * 是留下 48 萬格給邊界外的載入範圍、結構搜尋之類「座標再加一段距離」的計算，免得溢位。
  */
 public final class WorldLimits {
     /** 世界邊界（world border）離原點最遠的位置（原版 29,999,984）。 */
-    public static final int BORDER = 33_550_000;
+    public static final int BORDER = 2_147_000_000;
 
     /** 原版的世界邊界上限，既有世界的邊界一定落在這個範圍內。 */
     public static final int VANILLA_BORDER = 29_999_984;

@@ -2,17 +2,21 @@ package me.percydan.borderremover.devtest;
 
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,6 +24,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -142,6 +148,16 @@ final class Driver {
 
     static void openWorld(String name) {
         MC.execute(() -> MC.createWorldOpenFlows().openWorld(name, () -> LOGGER.error("[DEVTEST] openWorld failed")));
+        // 資料包改過維度的世界，原版重開時會先問要不要備份
+        waitFor(60_000, () -> MC.player != null || MC.screen instanceof BackupConfirmScreen);
+        clientRun(() -> {
+            if (MC.screen instanceof BackupConfirmScreen screen) {
+                info("vanilla asks before opening", screen.getTitle().getString());
+                screen.children().stream().filter(child -> child instanceof Button button
+                        && button.getMessage().equals(Component.translatable("selectWorld.backupJoinSkipButton"))).findFirst()
+                        .ifPresent(child -> ((Button) child).onPress());
+            }
+        });
         awaitInWorld();
     }
 
@@ -152,6 +168,42 @@ final class Driver {
     }
 
     static void leaveWorld() {
+        settle();
+        leaveWorldAtOnce();
+    }
+
+    /**
+     * 還有區塊在產生時就離開，遊戲本身有機會永遠停在「儲存世界」：還沒完成的區塊讓卸載程序無限重試，
+     * 而完成它需要的正是被卡住的伺服器執行緒。不裝任何模組也會發生，所以先等區塊都產生完。
+     */
+    static void settle() {
+        if (MC.getSingleplayerServer() == null) {
+            return;
+        }
+        sleep(1000);
+        if (!waitFor(30_000, () -> server(Driver::generatingChunks) == 0)) {
+            info("chunks still generating while leaving", server(Driver::generatingChunks));
+        }
+        sleep(500);
+    }
+
+    private static int generatingChunks() {
+        int count = 0;
+        try {
+            Field field = ChunkMap.class.getDeclaredField("updatingChunkMap");
+            field.setAccessible(true);
+            for (ServerLevel level : MC.getSingleplayerServer().getAllLevels()) {
+                for (Object holder : ((Map<?, ?>) field.get(level.getChunkSource().chunkMap)).values()) {
+                    count += ((ChunkHolder) holder).getGenerationRefCount() > 0 ? 1 : 0;
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return count;
+    }
+
+    static void leaveWorldAtOnce() {
         MC.execute(() -> {
             MC.level.disconnect();
             MC.disconnect(new GenericMessageScreen(Component.literal("saving")));
@@ -183,7 +235,7 @@ final class Driver {
     static String command(String command) {
         int before = CHAT.size();
         clientRun(() -> MC.player.connection.sendCommand(command));
-        waitFor(3000, () -> CHAT.size() > before);
+        waitFor(20_000, () -> CHAT.size() > before);
         String reply = CHAT.size() > before ? String.join(" / ", CHAT.subList(before, CHAT.size())) : "(no reply)";
         LOGGER.info("[DEVTEST] /{} -> {}", command, reply);
         return reply;

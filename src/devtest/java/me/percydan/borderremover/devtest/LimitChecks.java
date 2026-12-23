@@ -30,13 +30,25 @@ final class LimitChecks {
         BorderChecks.widenBorder();
         double passed = rush(29_990_000);
         check("the same flight passes after widening", passed > 30_005_000, passed);
-        double edge = rush(33_540_000);
-        check("fast flight stops at the new limit", edge == 33_550_015.0, edge);
+        double edge = rush(BorderChecks.EDGE - 10_000);
+        check("fast flight stops at the new limit", edge == BorderChecks.EDGE + 15, edge);
 
         command("gamemode creative");
         BorderChecks.teleport("31M", 31_000_000, 0);
         command("worldborder set 59999968");
         returned("border shrinks while the player is at 31M");
+
+        // 從最遠處拉回來，沿途橫跨 3,000 多個區
+        BorderChecks.widenBorder();
+        BorderChecks.teleport("250M", BorderChecks.EDGE - 100, 0);
+        command("worldborder set 59999968");
+        long start = System.currentTimeMillis();
+        sleep(200);
+        server(() -> 0);
+        info("server answers after the pull-back from 250M", System.currentTimeMillis() - start + " ms, " + Pages.usage());
+        returned("border shrinks while the player is at 250M");
+        String all = command("execute if entity @e[distance=..200000000]");
+        check("a selector over 400M blocks works", !all.equals("(no reply)"), all + ", " + Pages.usage());
 
         BorderChecks.widenBorder();
         BorderChecks.teleport("31M again", 31_000_000, 0);
@@ -54,6 +66,27 @@ final class LimitChecks {
         command("worldborder set 59999968");
         sleep(1500);
         info("survival player at 31M when the border shrinks", "health " + server(() -> serverPlayer().getHealth()));
+    }
+
+    /** 剛移動到遠處就離開世界，重複多次；每次存檔都必須能完成。 */
+    static void leaving(String world, long seed) {
+        createWorld(world, seed);
+        int far = Integer.getInteger("borderremover.devtest.far", BorderChecks.EDGE - 100);
+        for (int i = 0; i < 10; i++) {
+            command("worldborder set " + Math.min((far + 1000L) * 2, BorderChecks.EDGE * 2L));
+            command("tp @s " + (i % 2 == 0 ? far / 2 : far) + " 200 0");
+            fly(true);
+            sleep(1000 + 700 * (i % 4));
+            if (i % 3 != 0) {
+                // 拉回來的地方也是剛到、還在產生地形
+                command("worldborder set " + far);
+                sleep(400 * (i % 3));
+            }
+            long start = System.currentTimeMillis();
+            leaveWorldAtOnce();
+            info("round " + i + " saved in", System.currentTimeMillis() - start + " ms");
+            openWorld(world);
+        }
     }
 
     /** 讓旁觀者在一刻內衝出 20,000 格，回傳停下的位置。 */
@@ -88,7 +121,8 @@ final class LimitChecks {
         look(90, 0);
         hold(MC.options.keyUp, 1000);
         double moved = 29_999_900.5 - client(() -> player().getX());
-        check(name + ": can still move", moved > 3 && Math.abs(server(() -> serverPlayer().getX()) - client(() -> player().getX())) < 0.5, "moved " + moved);
+        boolean synced = waitFor(5000, () -> Math.abs(server(() -> serverPlayer().getX()) - client(() -> player().getX())) < 0.5);
+        check(name + ": can still move", moved > 3 && synced, "moved " + moved + ", server " + server(() -> serverPlayer().getX()));
     }
 
     /** 直接改存檔，製造「玩家在外面，但邊界沒有放寬」的狀態。 */

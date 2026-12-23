@@ -17,8 +17,8 @@ import net.neoforged.fml.loading.FMLPaths;
  * <p>這個類別會在 mixin 準備階段載入，不可以引用任何 Minecraft 類別。
  */
 public record StartupOptions(boolean enableFarlands, boolean shardFarlands, int genOffset) {
-    /** 再大的話，方塊座標加上平移量會超出 int。 */
-    static final int MAX_GEN_OFFSET = 132_000_000;
+    /** 平移量本身換算成方塊後的安全範圍。X 或 Z 加上它之後超出 int 的地方，取樣會繞回另一側，地形出現一條斷層。 */
+    static final int MAX_GEN_OFFSET = 118_000_000;
 
     private static final StartupOptions DISABLED = new StartupOptions(false, false, 0);
 

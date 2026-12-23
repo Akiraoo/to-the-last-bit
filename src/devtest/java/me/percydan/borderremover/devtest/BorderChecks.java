@@ -16,7 +16,9 @@ import net.minecraft.world.phys.BlockHitResult;
 
 final class BorderChecks {
     static final double VANILLA_BORDER = 5.9999968E7;
-    private static final double WIDE_BORDER = 6.71E7;
+    /** 放寬後邊界離原點的距離。 */
+    static final int EDGE = 2_147_000_000;
+    private static final double WIDE_BORDER = EDGE * 2.0;
     private static final int FLOOR = 199;
 
     private BorderChecks() {
@@ -88,45 +90,80 @@ final class BorderChecks {
         screenshot("nether-31000000");
     }
 
+    /** 四個方向各蓋一面牆，走過去看會不會被擋住、會不會被誤判成卡住，再沿著牆滑。 */
+    static void walls(String world, long seed, int x) {
+        createWorld(world, seed);
+        widenBorder();
+        teleport("walls " + x, x, x);
+        platform(x, x, 10);
+        int[][] walls = {{-90, 1, 0}, {90, -1, 0}, {0, 0, 1}, {180, 0, -1}};
+        for (String block : new String[] {"stone", "oak_fence"}) {
+            double reach = block.equals("stone") ? 4.2 : 4.575;
+            for (int[] wall : walls) {
+                int wx = x + wall[1] * 5;
+                int wz = x + wall[2] * 5;
+                int side = wall[1] == 0 ? 1 : 0;
+                String area = "fill " + (wx - side * 8) + " 200 " + (wz - (1 - side) * 8) + " " + (wx + side * 8) + " 203 " + (wz + (1 - side) * 8) + " minecraft:";
+                String name = x + " " + block + " towards " + (wall[1] != 0 ? (wall[1] > 0 ? "+x" : "-x") : wall[2] > 0 ? "+z" : "-z");
+                command(area + (block.equals("stone") ? block : "oak_fence[" + (side == 1 ? "east=true,west=true" : "north=true,south=true") + "]"));
+                command("tp @s " + x + " 200 " + x + " " + wall[0] + " 0");
+                fly(false);
+                sleep(400);
+                hold(MC.options.keyUp, 2200);
+                double moved = client(() -> (player().getX() - x - 0.5) * wall[1] + (player().getZ() - x - 0.5) * wall[2]);
+                String poses = client(() -> player().getPose()) + "/" + server(() -> serverPlayer().getPose());
+                check(name, Math.abs(moved - reach) < 0.01, "moved " + moved + ", should be " + reach);
+                check(name + " still standing", poses.equals("STANDING/STANDING"), poses);
+                look(wall[0] + 45, 0);
+                hold(MC.options.keyUp, 1500);
+                double pressed = client(() -> (player().getX() - x - 0.5) * wall[1] + (player().getZ() - x - 0.5) * wall[2]);
+                double slid = client(() -> Math.abs((player().getX() - x - 0.5) * wall[2]) + Math.abs((player().getZ() - x - 0.5) * wall[1]));
+                double lag = client(() -> player().position()).distanceTo(server(() -> serverPlayer().position()));
+                check(name + " slides along", slid > 3 && Math.abs(pressed - reach) < 0.01 && lag < 0.1, "slid " + slid + ", distance " + pressed + ", server differs by " + lag);
+                command(area + "air");
+            }
+        }
+    }
+
     /** 最外圍：邊界會擋住玩家，外圍區塊不會讓遊戲出錯。 */
     static void edge(String world, long seed) {
         createWorld(world, seed);
         widenBorder();
-        String tooBig = command("worldborder set 67100001");
+        String tooBig = command("worldborder set " + (EDGE * 2L + 1));
         check("border larger than limit is refused", server(() -> serverLevel().getWorldBorder().getSize()) == WIDE_BORDER, tooBig);
 
-        teleport("edge", 33_549_980, 33_549_980);
-        platform(33_549_980, 33_549_980, 19);
+        teleport("edge", EDGE - 20, EDGE - 20);
+        platform(EDGE - 20, EDGE - 20, 19);
         look(-90, 0);
         hold(MC.options.keyUp, 6000);
         double x = client(() -> player().getX());
-        check("border stops the player", Math.abs(x - 33_549_999.7) < 0.01, "client " + x + ", server " + serverX());
-        check("last block is inside the world", server(() -> serverLevel().isInWorldBounds(at(33_549_999, 200, 33_549_999))), "33549999");
-        String set = command("setblock 33549999 200 33549999 minecraft:diamond_block");
-        check("setblock on last block", server(() -> serverLevel().getBlockState(at(33_549_999, 200, 33_549_999)).is(Blocks.DIAMOND_BLOCK)), set);
+        check("border stops the player", Math.abs(x - (EDGE - 0.3)) < 0.01, "client " + x + ", server " + serverX());
+        check("last block is inside the world", server(() -> serverLevel().isInWorldBounds(at(EDGE - 1, 200, EDGE - 1))), EDGE - 1);
+        String set = command("setblock " + (EDGE - 1) + " 200 " + (EDGE - 1) + " minecraft:diamond_block");
+        check("setblock on last block", server(() -> serverLevel().getBlockState(at(EDGE - 1, 200, EDGE - 1)).is(Blocks.DIAMOND_BLOCK)), set);
         look(-45, 10);
-        screenshot("edge-33550000");
+        screenshot("edge-" + EDGE);
         int outside = server(() -> {
             int count = 0;
             for (int cx = 0; cx < 40; cx++) {
-                if (serverLevel().getChunkSource().getChunkNow((33_550_000 >> 4) + cx, 33_549_980 >> 4) != null) {
+                if (serverLevel().getChunkSource().getChunkNow((EDGE >> 4) + cx, EDGE - 20 >> 4) != null) {
                     count++;
                 }
             }
             return count;
         });
-        info("chunks loaded beyond the border", outside + " (hard limit is 277 chunks further out)");
+        info("chunks loaded beyond the border", outside);
         command("worldborder set 59999968");
         double size = server(() -> serverLevel().getWorldBorder().getSize());
         check("border can be set back", size == VANILLA_BORDER && server(() -> serverLevel().getWorldBorder().getMaxX()) == 29_999_984.0, size);
 
         // 慢慢擴大時用的是另一個類別，中途與結束後的邊界都要正確
-        command("worldborder set 67100000 3");
+        command("worldborder set " + EDGE * 2L + " 3");
         sleep(1500);
         double midway = client(() -> clientLevel().getWorldBorder().getMaxX());
-        waitFor(6000, () -> client(() -> clientLevel().getWorldBorder().getMaxX()) == 33_550_000.0);
+        waitFor(6000, () -> client(() -> clientLevel().getWorldBorder().getMaxX()) == EDGE);
         double end = client(() -> clientLevel().getWorldBorder().getMaxX());
-        check("border grows gradually", midway > 29_999_984.0 && midway < 33_550_000.0 && end == 33_550_000.0, midway + " -> " + end);
+        check("border grows gradually", midway > 29_999_984.0 && midway < EDGE && end == EDGE, midway + " -> " + end);
 
         command("worldborder set 1000");
         command("worldborder center 33000000 0");
@@ -175,33 +212,36 @@ final class BorderChecks {
     /** 沒有安裝本模組時，打開曾經放寬過邊界、玩家停在 3,000 萬格外的世界。 */
     static void openAfterRemoval() {
         String world = System.getProperty("borderremover.devtest.world");
+        // 不裝模組是 29,999,984，換回穩定版是 33,550,000
+        int limit = Integer.getInteger("borderremover.devtest.limit", 29_999_984);
         openWorld(world);
         sleep(2000);
-        info("border without the mod", borderState());
+        info("border after opening", borderState());
         double x = serverX();
-        check("player is pulled back", Math.abs(x) <= 30_000_000 && Math.abs(x - client(() -> player().getX())) < 0.01,
+        check("player is pulled back", Math.abs(x) <= limit + 16 && Math.abs(x - client(() -> player().getX())) < 0.01,
                 "client " + clientPos() + ", server x " + x);
-        check("border is clamped to the vanilla limit", server(() -> serverLevel().getWorldBorder().getMaxX()) == 29_999_984.0, borderState());
+        check("border is clamped to the limit", server(() -> serverLevel().getWorldBorder().getMaxX()) == limit, borderState());
 
         // 被拉回的位置還在邊界外 15 格，生存模式會持續受傷
-        command("tp @s 29999999 200 0");
-        command("fill 29999990 199 -2 29999999 199 2 minecraft:stone");
+        int outside = limit + 15;
+        command("tp @s " + outside + " 200 0");
+        command("fill " + (outside - 9) + " 199 -2 " + outside + " 199 2 minecraft:stone");
         command("gamemode survival");
         sleep(4000);
         info("survival health after 4 s", server(() -> serverPlayer().getHealth()) + " at x " + serverX());
         command("gamemode creative");
-        command("tp @s 29999900 200 0");
+        command("tp @s " + (limit - 84) + " 200 0");
         leaveWorld();
         openWorld(world);
-        check("world still opens after saving", Math.abs(serverX() - 29_999_900.5) < 0.01, clientPos());
+        check("world still opens after saving", Math.abs(serverX() - (limit - 83.5)) < 0.01, clientPos());
     }
 
     /** 接在 {@link #openAfterRemoval} 之後，裝回模組再打開同一個世界。 */
     static void openAfterReinstall() {
         openWorld(System.getProperty("borderremover.devtest.world"));
-        check("border is wide again", server(() -> serverLevel().getWorldBorder().getMaxX()) == 33_550_000.0, borderState());
-        int x = 31_000_000;
-        teleport("back at 31M", x, 0);
+        check("border is wide again", server(() -> serverLevel().getWorldBorder().getMaxX()) == EDGE, borderState());
+        int x = Integer.getInteger("borderremover.devtest.far", 31_000_000);
+        teleport("back at " + x, x, 0);
         check("buildings beyond 30M are still there", server(() -> serverLevel().getBlockState(at(x, FLOOR, 0)).is(Blocks.STONE)
                 && serverLevel().getBlockState(at(x + 5, 201, 0)).is(Blocks.TORCH)), "platform and torch");
     }
@@ -261,12 +301,12 @@ final class BorderChecks {
     }
 
     static void widenBorder() {
-        String reply = command("worldborder set 67100000");
+        String reply = command("worldborder set " + EDGE * 2L);
         sleep(500);
         WorldBorder server = server(() -> serverLevel().getWorldBorder());
         WorldBorder client = client(() -> clientLevel().getWorldBorder());
-        check("/worldborder set 67100000", server.getSize() == WIDE_BORDER && server.getMaxX() == 33_550_000.0
-                && client.getSize() == WIDE_BORDER && client.getMaxX() == 33_550_000.0, reply + " edge " + server.getMaxX());
+        check("/worldborder set " + EDGE * 2L, server.getSize() == WIDE_BORDER && server.getMaxX() == EDGE
+                && client.getSize() == WIDE_BORDER && client.getMaxX() == EDGE, reply + " edge " + server.getMaxX());
     }
 
     static void exercise(String tag, int x, int z) {
@@ -354,7 +394,7 @@ final class BorderChecks {
     }
 
     /** 用真正的按鍵流程放置、挖掉方塊，包含準心射線判定。 */
-    private static void placeAndBreak(String name, int x, int z) {
+    static void placeAndBreak(String name, int x, int z) {
         command("item replace entity @s weapon.mainhand with minecraft:gold_block");
         look(180, 50);
         BlockHitResult hit = client(() -> MC.hitResult instanceof BlockHitResult b ? b : null);
@@ -373,19 +413,19 @@ final class BorderChecks {
     }
 
     /** 原版在範圍外一律回報亮度 15，所以密閉石室必須是 0。 */
-    private static void lighting(String name, int x, int z) {
+    static void lighting(String name, int x, int z) {
         command("fill " + (x + 3) + " 200 " + (z - 2) + " " + (x + 7) + " 204 " + (z + 2) + " minecraft:stone hollow");
         BlockPos inside = at(x + 5, 202, z);
-        BlockPos floor = at(x + 5, 201, z);
-        waitFor(5000, () -> client(() -> clientLevel().getMaxLocalRawBrightness(inside)) == 0);
+        // 有些光照模組在另一條執行緒上計算，兩邊完成的時間不同
+        waitFor(5000, () -> client(() -> clientLevel().getMaxLocalRawBrightness(inside)) == 0
+                && server(() -> serverLevel().getMaxLocalRawBrightness(inside)) == 0);
         int serverDark = server(() -> serverLevel().getMaxLocalRawBrightness(inside));
         int clientDark = client(() -> clientLevel().getMaxLocalRawBrightness(inside));
         check(name + " sealed room is dark", serverDark == 0 && clientDark == 0, "server " + serverDark + ", client " + clientDark);
 
         command("setblock " + (x + 5) + " 201 " + z + " minecraft:torch");
-        waitFor(5000, () -> client(() -> clientLevel().getBrightness(LightLayer.BLOCK, floor)) == 14);
-        sleep(300);
         String expected = "14 13 12";
+        waitFor(5000, () -> client(() -> light(clientLevel(), x, z)).equals(expected) && server(() -> light(serverLevel(), x, z)).equals(expected));
         String serverLight = server(() -> light(serverLevel(), x, z));
         String clientLight = client(() -> light(clientLevel(), x, z));
         check(name + " torch light spreads", serverLight.equals(expected) && clientLight.equals(expected),
@@ -395,7 +435,7 @@ final class BorderChecks {
         check(name + " daylight outside", sky == 15, sky);
     }
 
-    private static String light(net.minecraft.world.level.Level level, int x, int z) {
+    static String light(net.minecraft.world.level.Level level, int x, int z) {
         return level.getBrightness(LightLayer.BLOCK, at(x + 5, 201, z)) + " " + level.getBrightness(LightLayer.BLOCK, at(x + 6, 201, z))
                 + " " + level.getBrightness(LightLayer.BLOCK, at(x + 5, 203, z));
     }
@@ -416,11 +456,11 @@ final class BorderChecks {
                 server(() -> serverLevel().getWorldBorder().getSize()));
     }
 
-    private static double serverX() {
+    static double serverX() {
         return server(() -> serverPlayer().getX());
     }
 
-    private static String clientPos() {
+    static String clientPos() {
         return client(() -> pos(player().getX(), player().getY(), player().getZ()));
     }
 }

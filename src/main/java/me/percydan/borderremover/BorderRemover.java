@@ -3,6 +3,7 @@ package me.percydan.borderremover;
 import com.mojang.logging.LogUtils;
 import me.percydan.borderremover.config.BorderRemoverConfig;
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -14,8 +15,10 @@ public final class BorderRemover {
     public static final String MOD_ID = "borderremover";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public BorderRemover(ModContainer container) {
+    public BorderRemover(IEventBus modBus, ModContainer container) {
         BorderRemoverConfig.register(container);
+        PageKeeper.register();
+        modBus.addListener(PagedProtocol::register);
         NeoForge.EVENT_BUS.addListener(BorderRemover::onServerStarted);
     }
 

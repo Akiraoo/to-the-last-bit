@@ -4,7 +4,6 @@ import static me.percydan.borderremover.devtest.Driver.*;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,7 +48,7 @@ final class OffsetChecks {
             return result;
         });
         try {
-            Files.write(Path.of("devtest-output", "offset-samples.txt"), lines);
+            Files.write(outputDir().resolve("offset-samples.txt"), lines);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
