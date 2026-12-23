@@ -301,6 +301,15 @@ final class Driver {
         info("screenshot", target.getFileName());
     }
 
+    /** 讀回先前的截圖，讓測試自己判斷畫面對不對。 */
+    static java.awt.image.BufferedImage picture(String name) {
+        try {
+            return javax.imageio.ImageIO.read(outputDir().resolve(name + ".png").toFile());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     /** 直接截下目前畫面，包含介面。 */
     static void capture(String name) {
         Path target = outputDir().resolve(name + ".png");

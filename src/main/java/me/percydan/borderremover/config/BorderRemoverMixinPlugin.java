@@ -16,6 +16,7 @@ public final class BorderRemoverMixinPlugin implements IMixinConfigPlugin {
     /** 套件名稱的片段 → 它修改的模組。 */
     private static final Map<String, String> OTHER_MODS = Map.of(
             ".mixin.lithium.", "lithium",
+            ".mixin.client.iris.", "iris",
             ".mixin.client.soundphysics.", "sound_physics_remastered",
             ".mixin.client.voxy.", "voxy",
             ".mixin.client.seedgen.", "voxyseedgen");

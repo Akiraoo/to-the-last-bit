@@ -44,6 +44,7 @@
     "client.ChannelMixin",
     "client.EntitySoundMixin",
     "client.ListenerMixin",
+    "client.iris.BoxCullerMixin",
     "client.seedgen.CoarseLevelsMixin",
     "client.seedgen.ExistingChunksMixin",
     "client.soundphysics.SoundPhysicsMixin",
