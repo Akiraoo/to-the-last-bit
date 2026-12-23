@@ -131,17 +131,25 @@ final class VoxyLimitChecks {
             BorderChecks.waitForChunk(x, z);
             sleep(6000);
             screenshot("mask_" + spot + "_1b_near");
+            check("the pillar at " + spot + " can be seen while it stands", pillarPixels("mask_" + spot + "_1b_near") > 0, pillarPixels("mask_" + spot + "_1b_near") + " red pixels");
             command("fill " + (x + 5) + " 209 " + (z + 5) + " " + (x + 10) + " 218 " + (z + 10) + " minecraft:air");
             sleep(3000);
             info("Voxy still has of the pillar at " + spot, storedBlocks(x + 5, 209, z + 5, x + 10, 218, z + 10) + " of 360 blocks");
+            long wait = Long.getLong("borderremover.devtest.mask.wait", 0);
+            if (wait > 0) {
+                sleep(wait);
+                info("Voxy still has of the pillar at " + spot + " after " + wait / 1000 + " more seconds", storedBlocks(x + 5, 209, z + 5, x + 10, 218, z + 10) + " of 360 blocks");
+            }
             info("mask at " + spot, maskState());
             info("Voxy nearby at " + spot, debugInfo());
             screenshot("mask_" + spot + "_2_removed");
+            check("nothing is left of the pillar at " + spot + " once it is removed", pillarPixels("mask_" + spot + "_2_removed") == 0, pillarPixels("mask_" + spot + "_2_removed") + " red pixels");
             // 對照：故意讓遮罩畫到別處，看遠景資料裡的柱子會不會冒出來
             clientRun(VoxyLimitChecks::breakMask);
             sleep(3000);
             info("mask broken on purpose at " + spot, maskState());
             screenshot("mask_" + spot + "_3_broken");
+            check("control: a broken mask at " + spot + " does show the old pillar", pillarPixels("mask_" + spot + "_3_broken") > 0, pillarPixels("mask_" + spot + "_3_broken") + " red pixels");
             // 離開再回來會重新載入區塊，Voxy 跟著更新，舊資料應該就清掉了
             command("tp @s " + (x + 8) + " 212 " + (z + 1000) + " 180 0");
             sleep(4000);
@@ -153,6 +161,19 @@ final class VoxyLimitChecks {
             info("Voxy after leaving and coming back at " + spot, storedBlocks(x + 5, 209, z + 5, x + 10, 218, z + 10) + " of 360 blocks, cleared " + cleared);
             screenshot("mask_" + spot + "_4_returned");
         }
+    }
+
+    /** 畫面中央有幾個紅羊毛色的像素。拆掉以後還有，就是 Voxy 留下的殘影。 */
+    private static int pillarPixels(String name) {
+        java.awt.image.BufferedImage image = picture(name);
+        int count = 0;
+        for (int y = image.getHeight() / 3; y < image.getHeight() * 3 / 5; y++) {
+            for (int x = image.getWidth() * 2 / 5; x < image.getWidth() * 3 / 5; x++) {
+                int rgb = image.getRGB(x, y);
+                count += (rgb >> 16 & 255) > 90 && (rgb >> 8 & 255) < 60 && (rgb & 255) < 60 ? 1 : 0;
+            }
+        }
+        return count;
     }
 
     private static String debugInfo() {
@@ -217,13 +238,8 @@ final class VoxyLimitChecks {
                 index.setAccessible(true);
                 it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap sections = (it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap) index.get(bounds);
                 Vec3 eye = player().getEyePosition();
-                int near = 0;
                 int decoded = 0;
                 for (long packed : sections.keySet()) {
-                    // 著色器的算法：22 位元、有正負號
-                    long rawX = (packed >> 42) * 16;
-                    long rawZ = (packed << 22 >> 42) * 16;
-                    near += Math.abs(rawX - eye.x) < 400 && Math.abs(rawZ - eye.z) < 400 ? 1 : 0;
                     decoded += Math.abs(net.minecraft.core.SectionPos.x(packed) * 16.0 - eye.x) < 400 && Math.abs(net.minecraft.core.SectionPos.z(packed) * 16.0 - eye.z) < 400 ? 1 : 0;
                 }
                 Object viewport = system.getClass().getMethod("getViewport").invoke(system);
@@ -245,7 +261,7 @@ final class VoxyLimitChecks {
                     covered += depth.get(i) != 0 && depth.get(i) != 1 ? 1 : 0;
                 }
                 org.lwjgl.system.MemoryUtil.memFree(depth);
-                return sections.size() + " loaded sections, " + decoded + " really near the player, " + near + " near the player as the shader reads them, mask covers "
+                return sections.size() + " loaded sections, " + decoded + " near the player, mask covers "
                         + Math.round(100.0 * covered / (width * height)) + "% of " + width + "x" + height;
             } catch (ReflectiveOperationException e) {
                 return e.toString();

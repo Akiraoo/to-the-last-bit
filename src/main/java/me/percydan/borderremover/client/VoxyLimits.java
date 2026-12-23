@@ -1,5 +1,6 @@
 package me.percydan.borderremover.client;
 
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 
 /**
@@ -29,6 +30,11 @@ public final class VoxyLimits {
     /** 離 {@code centre} 最近、又能讓那個範圍全在界線外的位置。 */
     public static double park(double centre, int radius) {
         return Mth.clamp(centre, -farthest(radius), farthest(radius));
+    }
+
+    /** 把區段座標重新打包成原版的格式：X、Z 各 22 位元，超出的部分繞回來。給自己拆解這個數字的著色器用。 */
+    public static long vanillaFormat(long section) {
+        return (SectionPos.x(section) & 0x3FFFFFL) << 42 | (SectionPos.z(section) & 0x3FFFFFL) << 20 | SectionPos.y(section) & 0xFFFFFL;
     }
 
     private static double farthest(int radius) {

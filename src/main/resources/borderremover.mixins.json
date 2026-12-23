@@ -48,6 +48,7 @@
     "client.seedgen.CoarseLevelsMixin",
     "client.seedgen.ExistingChunksMixin",
     "client.soundphysics.SoundPhysicsMixin",
+    "client.voxy.ChunkBoundRendererMixin",
     "client.voxy.RenderDistanceTrackerMixin",
     "client.voxy.VoxelIngestServiceMixin",
     "client.voxy.VoxelizedSectionAccessor",
