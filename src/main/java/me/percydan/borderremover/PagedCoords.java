@@ -186,7 +186,7 @@ public final class PagedCoords {
                 return passed;
             }
             if (this.idleSeconds(best) < REUSABLE) {
-                throw new IllegalStateException("Border Remover ran out of page ids: more than 1,000 areas of 65,536 blocks were visited within "
+                throw new IllegalStateException("To the Last Bit ran out of page ids: more than 1,000 areas of 65,536 blocks were visited within "
                         + REUSABLE + " seconds");
             }
             return best;

@@ -2,13 +2,13 @@
 
 ![To the Last Bit：世界邊界最遠到 ±2,147,000,000 格](docs/images/cover.png)
 
-# To the Last Bit：Border Remover 實驗版（NeoForge 1.21.1 非官方移植版）
+# To the Last Bit 實驗版（NeoForge 1.21.1）
 
 把原版 ±30,000,000 格的限制放寬到 ±2,147,000,000 格，並可選擇恢復遠地之境（預設關閉）。
 
 **To the last bit：** 遊戲用 32 位元整數存方塊座標，極限是 ±2,147,483,647，這個版本幾乎用到底。
 
-**[下載](../../releases/tag/v1.2.1-experimental)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
+**[下載](../../releases/tag/v1.2.2-experimental)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="條紋狀的藍色世界邊界，後面是惡地"> | <img src="docs/images/far-lands.jpg" width="400" alt="遠地之境：一整面佈滿洞的石牆聳立在草地旁"> |
 |---|---|
@@ -16,11 +16,13 @@
 
 | 版本 | 範圍 | 下載 | 原始碼 |
 |---|---|---|---|
-| **實驗版 1.2.1**（這一頁） | ±2,147,000,000 格 | [v1.2.1-experimental](../../releases/tag/v1.2.1-experimental) | [`experimental`](../../tree/experimental) |
-| 穩定版 1.0.0 | ±33,550,000 格 | [v1.0.0](../../releases/tag/v1.0.0) | [`stable`](../../tree/stable) |
+| **實驗版 1.2.2**（這一頁） | ±2,147,000,000 格 | [v1.2.2-experimental](../../releases/tag/v1.2.2-experimental) | [`experimental`](../../tree/experimental) |
+| 穩定版 1.0.1 | ±33,550,000 格 | [v1.0.1](../../releases/tag/v1.0.1) | [`stable`](../../tree/stable) |
 
 **這是實驗版。** 為了走到 ±33,554,432 格之外，它換掉了遊戲存放座標的方式，請用在新世界，或先備份存檔。
 只需要 ±33,550,000 格的話，用穩定版就好。兩個版本是同一個模組，`mods` 裡只能放一個。
+
+這個模組原本叫 Border Remover。如果 `mods` 裡還有 `BorderRemover-NeoForge` 開頭的檔案，更新時請刪掉，世界和設定都會沿用。
 
 原作是 PercyDan 的 Fabric 模組 [BorderRemover](https://github.com/PercyDan54/BorderRemover)（MIT 授權）。
 這是非官方移植，遇到問題請不要回報給原作者。
@@ -98,7 +100,7 @@
 
 - **上限是 ±2,147,000,000。** 遊戲用 int 存方塊座標，極限是 ±2,147,483,647。留下的 48 萬格是給邊界外的載入範圍和結構搜尋用的，避免加過頭。
 - **±268,435,456 以外沒有 Voxy 的遠景。** 只看得到遊戲本身視距內的區塊，想看遠一點請調高「顯示距離」。SeedGen 在那裡會直接跳過，所以進度仍會顯示跑完。回到界線內就恢復正常。這部分是對照 Voxy 0.2.16-beta 和 Voxy SeedGen 0.3.1 寫的；換成內部寫法不同的版本時，遊戲可能在啟動時就報錯，而不是放著讓它寫壞資料。
-- **區號用完時遊戲會中止，** 錯誤訊息是 `Border Remover ran out of page ids`。要在 10 秒內真的載入 1,000 個以上不同的區才會發生。
+- **區號用完時遊戲會中止，** 錯誤訊息是 `To the Last Bit ran out of page ids`。要在 10 秒內真的載入 1,000 個以上不同的區才會發生。
 - **其他模組可能自己儲存或傳送打包後的數字。** 在 ±33,488,896 以內沒有影響；更遠的地方，重開世界或連到別台電腦後可能指到別處。
 - **裝了 C2ME 時，遠地之境與 `genOffset` 不會生效。** C2ME 會整個取代噪聲運算，此時啟動日誌會出現警告。放寬邊界的功能不受影響。
 - **專用伺服器的舊 `server.properties`** 會留著 `max-world-size=29999984`，邊界仍會被擋在那裡。啟動時日誌會提示，請改成 `2147000000`。

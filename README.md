@@ -8,7 +8,7 @@ Vanilla Minecraft stops you 30 million blocks from the center of the world, what
 
 Why that number? The game stores block positions as 32-bit whole numbers, and those end at ±2,147,483,647. This mod uses them almost to the last bit.
 
-**[Download](../../releases/tag/v1.2.1-experimental)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How it works](#how-it-works) | [Report a problem](../../issues)
+**[Download](../../releases/tag/v1.2.2-experimental)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How it works](#how-it-works) | [Report a problem](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="The striped blue wall of the world border in front of badlands"> | <img src="docs/images/far-lands.jpg" width="400" alt="The Far Lands: a tall stone wall full of holes, next to a meadow"> |
 |---|---|
@@ -27,10 +27,12 @@ This is an unofficial port and extension of [BorderRemover](https://github.com/P
 
 | Version | Border limit | Good to know | Links |
 |---|---|---|---|
-| **1.2.1-experimental** (this page) | ±2,147,000,000 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.1-experimental), [source](../../tree/experimental) |
-| **1.0.0** (stable) | ±33,550,000 | Keeps the game's own position format. | [Download](../../releases/tag/v1.0.0), [source](../../tree/stable) |
+| **1.2.2-experimental** (this page) | ±2,147,000,000 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.2-experimental), [source](../../tree/experimental) |
+| **1.0.1** (stable) | ±33,550,000 | Keeps the game's own position format. | [Download](../../releases/tag/v1.0.1), [source](../../tree/stable) |
 
 Both are versions of the same mod, so put only one of them in your `mods` folder.
+
+This mod used to be called Border Remover. If you still have a file that starts with `BorderRemover-NeoForge`, delete it when you update. Your worlds and settings carry over.
 
 ## How to use it
 
@@ -50,11 +52,11 @@ Ten blocks from the edge: X = 2,146,999,990.
 `/worldborder set 59999968` brings back the vanilla size.
 
 > [!WARNING]
-> Before you shrink the border, remove the mod or go back to 1.0.0, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival.
+> Before you shrink the border, remove the mod or go back to 1.0.1, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival.
 
 ## Settings
 
-Edit `config/borderremover.toml`, or open the settings from the Mods screen, where the mod is listed as **Border Remover (Experimental)**. Restart the game after a change. Only new chunks are affected, so an explored world will show a seam between old and new terrain.
+Edit `config/borderremover.toml`, or open the settings from the Mods screen, where the mod is listed as **To the Last Bit (Experimental)**. Restart the game after a change. Only new chunks are affected, so an explored world will show a seam between old and new terrain.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -79,7 +81,7 @@ If your server already has a `server.properties` file, set `max-world-size` to `
 - **Complementary Shaders** covers the screen with a warning past 8,388,550 blocks. Turn off Advanced Color Tracing and World-Space Reflections in its settings to remove it.
 - Other mods that save or send positions in the game's packed format may go wrong past ±33,488,896.
 - If you leave a world right after arriving somewhere new, the game can get stuck on "Saving world". This also happens without the mod. Wait a few seconds before you leave.
-- The game stops with `Border Remover ran out of page ids` if it really loads more than 1,000 different pages within 10 seconds. [How it works](#how-it-works) explains what a page is.
+- The game stops with `To the Last Bit ran out of page ids` if it really loads more than 1,000 different pages within 10 seconds. [How it works](#how-it-works) explains what a page is.
 
 ## How it works
 
