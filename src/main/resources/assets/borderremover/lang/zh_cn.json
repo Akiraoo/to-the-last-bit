@@ -1,0 +1,8 @@
+{
+  "borderremover.configuration.title": "Border Remover 设置",
+  "borderremover.configuration.section.borderremover.toml": "世界生成",
+  "borderremover.configuration.section.borderremover.toml.title": "世界生成",
+  "borderremover.configuration.enableFarlands": "生成边境之地",
+  "borderremover.configuration.shardFarlands": "破碎的边境之地",
+  "borderremover.configuration.genOffset": "地形生成偏移（区块）"
+}

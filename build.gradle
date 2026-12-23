@@ -1,0 +1,113 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = archives_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    // 只在開發環境使用的自動測試模組，不會進到正式 jar
+    devtest {
+        compileClasspath += main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    addModdingDependenciesTo(sourceSets.devtest)
+
+    mods {
+        borderremover {
+            sourceSet(sourceSets.main)
+        }
+        borderremover_devtest {
+            sourceSet(sourceSets.devtest)
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+            loadedMods = [mods.borderremover]
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run/server')
+            loadedMods = [mods.borderremover]
+        }
+
+        // 自動測試：gradlew runDevtestClient -PtestPlan=<名稱>
+        devtestClient {
+            client()
+            gameDirectory = file('run/' + providers.gradleProperty('testDir').getOrElse('devtest'))
+            loadedMods = [mods.borderremover, mods.borderremover_devtest]
+            systemProperty 'borderremover.devtest.plan', providers.gradleProperty('testPlan').getOrElse('far31')
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'mixin.debug.export', providers.gradleProperty('mixinExport').getOrElse('false')
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+def licenseFileName = "LICENSE_${mod_id}".toString()
+tasks.named('jar', Jar) {
+    from('LICENSE') {
+        rename { licenseFileName }
+    }
+}
+
+// 整合測試用：把自動測試打包成獨立模組，放進設定檔的複本執行，不屬於發行內容
+tasks.register('devtestJar', Jar) {
+    archiveBaseName = 'borderremover-devtest'
+    destinationDirectory = layout.buildDirectory.dir('devtest')
+    from sourceSets.devtest.output
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
