@@ -2,11 +2,11 @@
 
 ![To the Last Bit：世界邊界最遠到 ±33,550,000 格](docs/images/cover.png)
 
-# To the Last Bit：Border Remover 穩定版（NeoForge 1.21.1 非官方移植版）
+# To the Last Bit 穩定版（NeoForge 1.21.1）
 
 把原版 ±30,000,000 格的限制放寬到約 ±33,550,000 格，並可選擇恢復遠地之境（預設關閉）。
 
-**[下載](../../releases/tag/v1.0.0)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
+**[下載](../../releases/tag/v1.0.1)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="條紋狀的藍色世界邊界，後面是惡地"> | <img src="docs/images/far-lands.jpg" width="400" alt="遠地之境：一整面佈滿洞的石牆聳立在草地旁"> |
 |---|---|
@@ -14,11 +14,13 @@
 
 | 版本 | 範圍 | 下載 | 原始碼 |
 |---|---|---|---|
-| **穩定版 1.0.0**（這一頁） | ±33,550,000 格 | [v1.0.0](../../releases/tag/v1.0.0) | [`stable`](../../tree/stable) |
-| 實驗版 1.2.1 | ±2,147,000,000 格 | [v1.2.1-experimental](../../releases/tag/v1.2.1-experimental) | [`experimental`](../../tree/experimental) |
+| **穩定版 1.0.1**（這一頁） | ±33,550,000 格 | [v1.0.1](../../releases/tag/v1.0.1) | [`stable`](../../tree/stable) |
+| 實驗版 1.2.2 | ±2,147,000,000 格 | [v1.2.2-experimental](../../releases/tag/v1.2.2-experimental) | [`experimental`](../../tree/experimental) |
 
 原作是 PercyDan 的 Fabric 模組 [BorderRemover](https://github.com/PercyDan54/BorderRemover)（MIT 授權）。
 這是非官方移植，遇到問題請不要回報給原作者。
+
+這個模組原本叫 Border Remover。如果 `mods` 裡還有 `BorderRemover-NeoForge` 開頭的檔案，更新時請刪掉，世界和設定都會沿用。
 
 ## 使用方式
 
@@ -41,7 +43,7 @@
 
 想恢復原狀就輸入 `/worldborder set 59999968`。
 
-**縮回邊界或移除模組之前，所有人都要先回到 ±29,999,984 以內。** 留在外面的玩家會被拉到 ±29,999,999，那裡仍在邊界外 15 格，生存模式會持續受傷，幾秒內就會死亡。
+**縮回邊界或移除模組之前，所有人都要先回到 ±29,999,984 以內。** 留在外面的玩家會被拉到 ±29,999,999，那裡仍在邊界外 15 格，生存模式會持續受傷，幾秒內就會死亡。單人遊戲還可能停住幾秒到幾分鐘，才把人拉回來。
 
 ## 設定
 

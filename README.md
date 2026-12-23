@@ -8,7 +8,7 @@ Vanilla Minecraft stops you 30 million blocks from the center of the world, what
 
 Why that number? The game packs block positions into 26 bits each for X and Z, and those end at ±33,554,432. This version uses them almost to the last bit. The [experimental version](../../tree/experimental) goes on to ±2,147,000,000.
 
-**[Download](../../releases/tag/v1.0.0)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How the Far Lands come back](#how-the-far-lands-come-back) | [Report a problem](../../issues)
+**[Download](../../releases/tag/v1.0.1)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How the Far Lands come back](#how-the-far-lands-come-back) | [Report a problem](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="The striped blue wall of the world border in front of badlands and water"> | <img src="docs/images/far-lands.jpg" width="400" alt="The Far Lands: a tall stone wall full of holes, next to a meadow"> |
 |---|---|
@@ -26,10 +26,12 @@ This is an unofficial port of [BorderRemover](https://github.com/PercyDan54/Bord
 
 | Version | Border limit | Good to know | Links |
 |---|---|---|---|
-| **1.0.0** (stable, this page) | ±33,550,000 | Keeps the game's own position format. | [Download](../../releases/tag/v1.0.0), [source](../../tree/stable) |
-| **1.2.1-experimental** | ±2,147,000,000 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.1-experimental), [source](../../tree/experimental) |
+| **1.0.1** (stable, this page) | ±33,550,000 | Keeps the game's own position format. | [Download](../../releases/tag/v1.0.1), [source](../../tree/stable) |
+| **1.2.2-experimental** | ±2,147,000,000 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.2-experimental), [source](../../tree/experimental) |
 
 Both are versions of the same mod, so put only one of them in your `mods` folder.
+
+This mod used to be called Border Remover. If you still have a file that starts with `BorderRemover-NeoForge`, delete it when you update. Your worlds and settings carry over.
 
 ## How to use it
 
@@ -49,11 +51,11 @@ Ten blocks from the edge: X = 33,549,990.
 `/worldborder set 59999968` brings back the vanilla size.
 
 > [!WARNING]
-> Before you shrink the border or remove the mod, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival.
+> Before you shrink the border or remove the mod, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival. In single player, the game can also freeze for seconds or even minutes while it moves you back.
 
 ## Settings
 
-Edit `config/borderremover.toml`, or open the settings from the Mods screen, where the mod is listed as **Border Remover (NeoForge)**. Restart the game after a change. Only new chunks are affected, so an explored world will show a seam between old and new terrain.
+Edit `config/borderremover.toml`, or open the settings from the Mods screen, where the mod is listed as **To the Last Bit**. Restart the game after a change. Only new chunks are affected, so an explored world will show a seam between old and new terrain.
 
 | Option | Default | What it does |
 |---|---|---|

@@ -11,17 +11,24 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.gui.ModListScreen;
+import net.neoforged.neoforge.client.gui.widget.ModListWidget;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 /** 強制載入所有 mixin 目標，並實際操作模組清單的設定畫面。 */
 final class ConfigChecks {
+    private static final String NAME = "To the Last Bit";
+
     private ConfigChecks() {
     }
 
     static void run() {
         audit();
+        modList();
         Path file = MC.gameDirectory.toPath().resolve("config/borderremover.toml");
         check("config file is generated with everything off", read(file).contains("enableFarlands = false")
                 && read(file).contains("shardFarlands = false") && read(file).contains("genOffset = 0"), file.getFileName());
@@ -47,6 +54,27 @@ final class ConfigChecks {
     static void afterRestart() {
         check("option is active after restart", me.percydan.borderremover.config.StartupOptions.ACTIVE.enableFarlands(),
                 me.percydan.borderremover.config.StartupOptions.ACTIVE);
+    }
+
+    /** 模組清單顯示的名稱、版本與網址。 */
+    private static void modList() {
+        var info = ModList.get().getModContainerById("borderremover").orElseThrow().getModInfo();
+        check("mod is listed as " + NAME, info.getDisplayName().startsWith(NAME), info.getDisplayName() + " " + info.getVersion());
+        String url = info.getConfig().<String>getConfigElement("displayURL").orElse("");
+        check("homepage leads to this project", url.endsWith("/to-the-last-bit"), url);
+        String credits = info.getConfig().<String>getConfigElement("credits").orElse("");
+        check("credits end with a link to the original", credits.contains("PercyDan") && credits.endsWith("/PercyDan54/BorderRemover"), credits);
+        // 只有一個設定檔時遊戲直接進入那一頁，這個標題平常看不到
+        String title = client(() -> Component.translatable("borderremover.configuration.title").getString());
+        check("settings title is translated", title.startsWith(NAME) && !title.equals(NAME), title);
+        Screen before = client(() -> MC.screen);
+        clientRun(() -> MC.setScreen(new ModListScreen(before)));
+        sleep(800);
+        clientRun(() -> MC.screen.children().stream().filter(ModListWidget.class::isInstance).flatMap(list -> ((ModListWidget) list).children().stream())
+                .filter(entry -> entry.getInfo().getModId().equals("borderremover")).findFirst().ifPresent(((ModListScreen) MC.screen)::setSelected));
+        sleep(500);
+        capture("mods");
+        clientRun(() -> MC.setScreen(before));
     }
 
     private static void openScreen() {
