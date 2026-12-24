@@ -8,6 +8,8 @@ Vanilla Minecraft stops you 30 million blocks from the center of the world, what
 
 Why that number? The game stores block positions as 32-bit whole numbers, and those end at ±2,147,483,647. This mod uses them almost to the last bit.
 
+This page is about the experimental version for NeoForge 1.21.1. If you play on Fabric, Quilt or Forge, or on another Minecraft version, use the [stable version](../../tree/stable). It goes to ±33,550,000.
+
 **[Download](../../releases/tag/v1.2.2-experimental)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How it works](#how-it-works) | [Report a problem](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="The striped blue wall of the world border in front of badlands"> | <img src="docs/images/far-lands.jpg" width="400" alt="The Far Lands: a tall stone wall full of holes, next to a meadow"> |
@@ -25,10 +27,10 @@ This is an unofficial port and extension of [BorderRemover](https://github.com/P
 
 ## Choose a version
 
-| Version | Border limit | Good to know | Links |
-|---|---|---|---|
-| **1.2.2-experimental** (this page) | ±2,147,000,000 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.2-experimental), [source](../../tree/experimental) |
-| **1.0.1** (stable) | ±33,550,000 | Keeps the game's own position format. | [Download](../../releases/tag/v1.0.1), [source](../../tree/stable) |
+| Version | Border limit | Runs on | Good to know | Links |
+|---|---|---|---|---|
+| **1.2.2-experimental** (this page) | ±2,147,000,000 | NeoForge 1.21.1 | Changes how the game stores positions. Use a new world, or make a backup first. | [Download](../../releases/tag/v1.2.2-experimental), [source](../../tree/experimental) |
+| **1.1.0** (stable) | ±33,550,000 | Fabric and Quilt 1.20 to 1.21.11, NeoForge 1.20.1 to 1.21.11, Forge 1.20 to 1.20.4 | Keeps the game's own position format. | [Download](../../releases/tag/v1.1.0), [source](../../tree/stable) |
 
 Both are versions of the same mod, so put only one of them in your `mods` folder.
 
@@ -52,7 +54,7 @@ Ten blocks from the edge: X = 2,146,999,990.
 `/worldborder set 59999968` brings back the vanilla size.
 
 > [!WARNING]
-> Before you shrink the border, remove the mod or go back to 1.0.1, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival.
+> Before you shrink the border, remove the mod or go back to the stable version, bring every player inside ±29,999,984. Anyone left farther out ends up just outside the border and dies within seconds in Survival.
 
 ## Settings
 
