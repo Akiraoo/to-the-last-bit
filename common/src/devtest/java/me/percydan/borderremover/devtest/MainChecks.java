@@ -149,9 +149,10 @@ final class MainChecks {
         check(name + " explosion breaks blocks", destroyed > 0, destroyed + " blocks destroyed");
     }
 
-    /** 對照用：同樣的 TNT 在原點附近、原版範圍內的遠處各炸一次，不需要正式模組。 */
+    /** 對照用：同樣的 TNT 在原點附近、原版範圍內的遠處各炸一次，不需要正式模組。放的是舊版時，再加上放寬後的地方。 */
     static void explosions() {
-        for (int x : new int[] {1000, 29_000_000}) {
+        boolean widened = command("worldborder set 67100000").contains("67100000.0");
+        for (int x : widened ? new int[] {1000, 29_000_000, 31_000_000} : new int[] {1000, 29_000_000}) {
             teleport(x + ",0", x, 0);
             platform(x, 0, 10);
             command("tp @s " + (x + 1) + " 200 -8");
