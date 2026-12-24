@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="borderremover_devtest"
+version="1.0.0"
+displayName="To the Last Bit Dev Tests"
+description='''Drives a real client through scripted checks. Development only.'''

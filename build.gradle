@@ -1,113 +1,69 @@
 plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.151'
-    id 'idea'
+    id 'net.fabricmc.fabric-loom-remap' version '1.15.5' apply false
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.151' apply false
 }
 
-version = mod_version
-group = mod_group_id
+/** 三種載入器相同的部分：共用原始碼、Java 版本、授權檔、自動測試模組的原始碼。 */
+subprojects {
+    apply plugin: 'java'
 
-base {
-    archivesName = archives_name
-}
+    version = mod_version
+    group = mod_group_id
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-sourceSets {
-    // 只在開發環境使用的自動測試模組，不會進到正式 jar
-    devtest {
-        compileClasspath += main.output
-    }
-}
-
-neoForge {
-    version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
+    // 遊戲從 1.20.5 起用 Java 21，之前用 Java 17，所以用 21 編譯、產生 17 也能執行的檔
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
     }
 
-    addModdingDependenciesTo(sourceSets.devtest)
-
-    mods {
-        borderremover {
-            sourceSet(sourceSets.main)
+    sourceSets {
+        main {
+            java.srcDir rootProject.file('common/src/main/java')
+            resources.srcDir rootProject.file('common/src/main/resources')
         }
-        borderremover_devtest {
-            sourceSet(sourceSets.devtest)
+        // 只在開發時使用的自動測試模組，不會進到正式 jar
+        devtest {
+            java.srcDir rootProject.file('common/src/devtest/java')
+            resources.srcDir rootProject.file('common/src/devtest/resources')
+            compileClasspath += main.output
         }
     }
 
-    runs {
-        client {
-            client()
-            gameDirectory = file('run/client')
-            loadedMods = [mods.borderremover]
-        }
-
-        server {
-            server()
-            programArgument '--nogui'
-            gameDirectory = file('run/server')
-            loadedMods = [mods.borderremover]
-        }
-
-        // 自動測試：gradlew runDevtestClient -PtestPlan=<名稱>
-        devtestClient {
-            client()
-            gameDirectory = file('run/' + providers.gradleProperty('testDir').getOrElse('devtest'))
-            loadedMods = [mods.borderremover, mods.borderremover_devtest]
-            systemProperty 'borderremover.devtest.plan', providers.gradleProperty('testPlan').getOrElse('far31')
-        }
-
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            systemProperty 'mixin.debug.export', providers.gradleProperty('mixinExport').getOrElse('false')
-            logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-}
-
-def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    def replaceProperties = [
-            minecraft_version_range: minecraft_version_range,
-            neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
+    ext.modInfo = [
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_description: 'Raises the 30,000,000 block limit to about 33,550,000 and optionally brings back the Far Lands (off by default). '
+                    + 'The world border size of a world is never changed by this mod; use /worldborder set to widen it.',
+            mod_credits: 'Unofficial port of BorderRemover, the Fabric mod by PercyDan (MIT license): https://github.com/PercyDan54/BorderRemover',
     ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
-}
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+    tasks.named('processResources', ProcessResources) {
+        inputs.properties modInfo
+        filesMatching(['fabric.mod.json', 'META-INF/*.toml']) {
+            expand modInfo
+        }
+    }
 
-def licenseFileName = "LICENSE_${mod_id}".toString()
-tasks.named('jar', Jar) {
-    from('LICENSE') {
-        rename { licenseFileName }
+    tasks.named('jar', Jar) {
+        from(rootProject.file('LICENSE')) {
+            rename { "LICENSE_${mod_id}" }
+        }
+    }
+
+    // 讓同樣的原始碼每次都做出一模一樣的檔
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
     }
 }
 
-// 整合測試用：把自動測試打包成獨立模組，放進設定檔的複本執行，不屬於發行內容
-tasks.register('devtestJar', Jar) {
-    archiveBaseName = 'borderremover-devtest'
-    destinationDirectory = layout.buildDirectory.dir('devtest')
-    from sourceSets.devtest.output
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-}
-
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
+tasks.register('release', Sync) {
+    description = '做出三種載入器的檔，收集到 build/release。'
+    ['fabric', 'forge', 'neoforge'].each { name ->
+        dependsOn ":${name}:assemble"
+        from("${name}/build/libs") {
+            include "To-the-Last-Bit-*-${mod_version}.jar"
+        }
     }
+    into layout.buildDirectory.dir('release')
 }

@@ -1,0 +1,74 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+base.archivesName = 'To-the-Last-Bit-Forge-1.20-to-1.20.4'
+
+legacyForge {
+    version = project.forge_version
+    addModdingDependenciesTo(sourceSets.devtest)
+}
+
+mixin {
+    add(sourceSets.main, "${mod_id}.refmap.json")
+    config("${mod_id}.mixins.json")
+    add(sourceSets.devtest, "${mod_id}_devtest.refmap.json")
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    devtestAnnotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // 這幾版 Forge 沒有內建 MixinExtras，包進 jar 裡
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${mixinextras_version}"))
+    devtestCompileOnly(devtestAnnotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+}
+
+// 這幾版 Forge 執行時用另一套名稱，mixin 要靠對照表才找得到目標
+tasks.withType(ProcessResources).configureEach {
+    filesMatching('*.mixins.json') {
+        def refmap = it.name.replace('.mixins.json', '.refmap.json')
+        filter { line -> line.replace('"required": true,', '"required": true, "refmap": "' + refmap + '",') }
+    }
+}
+
+def neoForge1201 = tasks.register('neoForge1201Jar', Jar) {
+    description = 'NeoForge 1.20.1 還在用 Forge 的架構，程式相同，只換模組資訊。'
+    archiveBaseName = 'To-the-Last-Bit-NeoForge-1.20.1'
+    def forgeJar = tasks.named('reobfJar').flatMap { it.archiveFile }
+    from(zipTree(forgeJar)) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/mods.toml'
+    }
+    from(file('src/neoforge1201')) {
+        expand modInfo
+    }
+    manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json"
+}
+tasks.named('assemble') {
+    dependsOn neoForge1201
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json"
+}
+
+def devtestDevJar = tasks.register('devtestDevJar', Jar) {
+    archiveBaseName = 'devtest-forge'
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devtest-dev')
+    from sourceSets.devtest.output
+    from(layout.buildDirectory.file("mixin/${mod_id}_devtest.refmap.json"))
+    manifest.attributes 'MixinConfigs': "${mod_id}_devtest.mixins.json"
+}
+def devtestReobf = obfuscation.reobfuscate(devtestDevJar, sourceSets.main) {
+    archiveClassifier = ''
+    destinationDirectory = layout.buildDirectory.dir('devtest')
+}
+tasks.register('devtestJar') {
+    dependsOn devtestReobf
+}
+// 換名稱時會一起讀兩份 mixin 對照表，測試模組的那份要先編譯才有
+tasks.withType(net.neoforged.moddevgradle.legacyforge.tasks.RemapJar).configureEach {
+    dependsOn 'compileJava', 'compileDevtestJava'
+}

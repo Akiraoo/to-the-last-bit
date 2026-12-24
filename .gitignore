@@ -17,3 +17,6 @@ bin/
 
 # Minecraft 執行資料夾
 run/
+
+# Python
+__pycache__/

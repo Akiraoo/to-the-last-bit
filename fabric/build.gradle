@@ -1,0 +1,36 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+base.archivesName = 'To-the-Last-Bit-Fabric-1.20-to-1.21.11'
+
+loom {
+    // 直接把 mixin 裡的名稱換成 Fabric 執行時的名稱，不另外產生對照表
+    mixin.useLegacyMixinAp = false
+}
+
+configurations {
+    devtestCompileClasspath.extendsFrom compileClasspath
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${fabric_minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}
+
+sourceSets.devtest.compileClasspath += sourceSets.main.compileClasspath
+
+def devtestDevJar = tasks.register('devtestDevJar', Jar) {
+    archiveBaseName = 'devtest-fabric'
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devtest-dev')
+    from sourceSets.devtest.output
+}
+
+tasks.register('devtestJar', net.fabricmc.loom.task.RemapJarTask) {
+    archiveBaseName = 'devtest-fabric'
+    destinationDirectory = layout.buildDirectory.dir('devtest')
+    inputFile = devtestDevJar.flatMap { it.archiveFile }
+    addNestedDependencies = false
+}

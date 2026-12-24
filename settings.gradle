@@ -1,9 +1,16 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases/' }
     }
 }
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+rootProject.name = 'to-the-last-bit'
+
+// common 不是專案，只是三種載入器共用的原始碼資料夾
+include 'fabric', 'forge', 'neoforge'

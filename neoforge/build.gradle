@@ -1,0 +1,31 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base.archivesName = 'To-the-Last-Bit-NeoForge-1.20.2-to-1.21.11'
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.devtest)
+}
+
+// 只是編譯時要參考 Java 21 的遊戲檔案，做出來的檔仍然是 Java 17
+configurations.configureEach {
+    if (canBeResolved && name.toLowerCase().endsWith('compileclasspath')) {
+        attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+    }
+}
+
+// 1.20.2～1.20.4 讀的檔名和之後不同，內容一樣
+tasks.withType(ProcessResources).configureEach { task ->
+    doLast {
+        def meta = new File(task.destinationDir, 'META-INF')
+        new File(meta, 'mods.toml').bytes = new File(meta, 'neoforge.mods.toml').bytes
+    }
+}
+
+tasks.register('devtestJar', Jar) {
+    archiveBaseName = 'devtest-neoforge'
+    destinationDirectory = layout.buildDirectory.dir('devtest')
+    from sourceSets.devtest.output
+}

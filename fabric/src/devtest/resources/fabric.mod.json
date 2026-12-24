@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "borderremover_devtest",
+  "version": "1.0.0",
+  "name": "To the Last Bit Dev Tests",
+  "description": "Drives a real client through scripted checks. Development only.",
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["borderremover_devtest.mixins.json"]
+}

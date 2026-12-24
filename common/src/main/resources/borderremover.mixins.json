@@ -1,0 +1,34 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "me.percydan.borderremover.mixin",
+  "plugin": "me.percydan.borderremover.config.BorderRemoverMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ChunkPosMixin",
+    "DedicatedServerPropertiesMixin",
+    "EntityMixin",
+    "ForceLoadCommandMixin",
+    "LevelMixin",
+    "LevelReaderMixin",
+    "MinecraftServerMixin",
+    "MovingBorderExtentMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "StaticBorderExtentMixin",
+    "TeleportCommandMixin",
+    "WorldBorderCommandMixin",
+    "WorldBorderMixin",
+    "WorldBorderSettingsMixin",
+    "farlands.BlendedNoiseMixin",
+    "farlands.ImprovedNoiseMixin",
+    "farlands.RangeChoiceMixin",
+    "lithium.ExplosionMixin",
+    "lithium.ServerExplosionMixin",
+    "offset.BlendedNoiseMixin",
+    "offset.DensityFunctionsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
