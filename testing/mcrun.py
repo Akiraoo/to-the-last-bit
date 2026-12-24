@@ -264,7 +264,8 @@ def run_plan(combo, plan, limit=240, profile=None, jvm=(), nomod=False, add=()):
             stack = game / f"stack-{plan}.txt"
             if done_at and time.time() - done_at > 15 and not stack.exists():
                 # 還沒關掉：把每個執行緒在做什麼記下來，方便查原因
-                stack.write_bytes(subprocess.run([java.replace("java.exe", "jstack.exe"), str(proc.pid)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout)
+                try: stack.write_bytes(subprocess.run([java.replace("java.exe", "jstack.exe"), str(proc.pid)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=8).stdout)
+                except subprocess.TimeoutExpired: stack.write_text("jstack did not answer")
             if done_at and time.time() - done_at > 25: proc.kill(); proc.wait(); code = "stuck while saving"
             elif time.time() - t > limit: proc.kill(); proc.wait(); code = "timeout"
             else: continue
