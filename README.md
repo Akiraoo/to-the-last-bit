@@ -10,7 +10,7 @@ Why that number? The game stores block positions as 32-bit whole numbers, and th
 
 This page is about the experimental version for NeoForge 1.21.1. If you play on Fabric, Quilt or Forge, or on another Minecraft version, use the [stable version](../../tree/stable). It goes to ±33,550,000.
 
-**[Download](../../releases/tag/v1.2.2-experimental)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How it works](#how-it-works) | [Report a problem](../../issues)
+**[Download](../../releases/tag/v1.2.2-experimental)** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/to-the-last-bit) | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How it works](#how-it-works) | [Report a problem](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="The striped blue wall of the world border in front of badlands"> | <img src="docs/images/far-lands.jpg" width="400" alt="The Far Lands: a tall stone wall full of holes, next to a meadow"> |
 |---|---|

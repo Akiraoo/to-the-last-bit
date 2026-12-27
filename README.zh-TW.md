@@ -8,7 +8,7 @@
 
 **To the last bit：** 遊戲用 32 位元整數存方塊座標，極限是 ±2,147,483,647，這個版本幾乎用到底。
 
-**[下載](../../releases/tag/v1.2.2-experimental)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
+**[下載](../../releases/tag/v1.2.2-experimental)** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/to-the-last-bit) | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="條紋狀的藍色世界邊界，後面是惡地"> | <img src="docs/images/far-lands.jpg" width="400" alt="遠地之境：一整面佈滿洞的石牆聳立在草地旁"> |
 |---|---|
