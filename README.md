@@ -8,7 +8,7 @@ Vanilla Minecraft stops you 30 million blocks from the center of the world, what
 
 Why that number? The game packs block positions into 26 bits each for X and Z, and those end at ±33,554,432. This version uses them almost to the last bit. The [experimental version](../../tree/experimental) goes on to ±2,147,000,000.
 
-**[Download](../../releases/tag/v1.1.0)** | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How the Far Lands come back](#how-the-far-lands-come-back) | [Report a problem](../../issues)
+**[Download](../../releases/tag/v1.1.0)** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/to-the-last-bit) | [How to use it](#how-to-use-it) | [Settings](#settings) | [Known limits](#known-limits) | [How the Far Lands come back](#how-the-far-lands-come-back) | [Report a problem](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="The striped blue wall of the world border in front of badlands and water"> | <img src="docs/images/far-lands.jpg" width="400" alt="The Far Lands: a tall stone wall full of holes, next to a meadow"> |
 |---|---|

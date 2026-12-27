@@ -6,7 +6,7 @@
 
 把原版 ±30,000,000 格的限制放寬到約 ±33,550,000 格，並可選擇恢復遠地之境（預設關閉）。支援 Minecraft 1.20 到 1.21.11 的 Fabric 和 NeoForge，以及 1.20 到 1.20.4 的 Forge。
 
-**[下載](../../releases/tag/v1.1.0)** | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
+**[下載](../../releases/tag/v1.1.0)** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/to-the-last-bit) | [使用方式](#使用方式) | [設定](#設定) | [已知限制](#已知限制) | [回報問題](../../issues)
 
 | <img src="docs/images/border.jpg" width="400" alt="條紋狀的藍色世界邊界，後面是惡地"> | <img src="docs/images/far-lands.jpg" width="400" alt="遠地之境：一整面佈滿洞的石牆聳立在草地旁"> |
 |---|---|
